@@ -36,13 +36,15 @@ export function UserFormDrawer({ isOpen, onClose, mode = 'invite', initialData }
   } = useForm<UserInviteForm | UserUpdateForm>({
     resolver: zodResolver(isEdit ? userUpdateSchema : userInviteSchema),
     mode: 'onChange',
-    defaultValues: {
-      email: '',
+    defaultValues: isEdit ? {
       first_name: '',
       last_name: '',
-      role_id: '',
       phone: '',
+      role_id: '',
       email_signature: '',
+    } : {
+      email: '',
+      role_id: '',
     },
   });
 
@@ -107,31 +109,43 @@ export function UserFormDrawer({ isOpen, onClose, mode = 'invite', initialData }
       <form id="user-form" onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <FormSection title="User Information" icon={isEdit ? <Edit size={18} /> : <UserPlus size={18} />}>
           {!isEdit && (
-            <FormField id="email" label="Email" required error={(errors as any).email?.message} hint="User will receive an invitation at this email">
-              <Input type="email" {...register('email')} placeholder="john@example.com" />
-            </FormField>
+            <>
+              <FormField id="email" label="Email" required error={(errors as any).email?.message} hint="User will receive an invitation at this email">
+                <Input type="email" {...register('email')} placeholder="john@example.com" />
+              </FormField>
+              <FormField id="role_id" label="Role" required error={errors.role_id?.message}>
+                <Select {...register('role_id')}>
+                  <option value="">Select a role...</option>
+                  {rolesData?.data?.map(role => (
+                    <option key={role.id} value={role.id}>{role.name}</option>
+                  ))}
+                </Select>
+              </FormField>
+            </>
           )}
-          <FormField id="first_name" label="First Name" required error={errors.first_name?.message}>
-            <Input {...register('first_name')} placeholder="John" />
-          </FormField>
-          <FormField id="last_name" label="Last Name" required error={errors.last_name?.message}>
-            <Input {...register('last_name')} placeholder="Doe" />
-          </FormField>
-          <FormField id="phone" label="Phone" error={(errors as any).phone?.message}>
-            <Input {...register('phone')} placeholder="+1 234 567 890" />
-          </FormField>
-          <FormField id="role_id" label="Role" required error={errors.role_id?.message}>
-            <Select {...register('role_id')}>
-              <option value="">Select a role...</option>
-              {rolesData?.data?.map(role => (
-                <option key={role.id} value={role.id}>{role.name}</option>
-              ))}
-            </Select>
-          </FormField>
           {isEdit && (
-            <FormField id="email_signature" label="Email Signature" error={(errors as any).email_signature?.message}>
-              <Input {...register('email_signature')} placeholder="Best regards, John" />
-            </FormField>
+            <>
+              <FormField id="first_name" label="First Name" required error={(errors as any).first_name?.message}>
+                <Input {...register('first_name')} placeholder="John" />
+              </FormField>
+              <FormField id="last_name" label="Last Name" required error={(errors as any).last_name?.message}>
+                <Input {...register('last_name')} placeholder="Doe" />
+              </FormField>
+              <FormField id="phone" label="Phone" error={(errors as any).phone?.message}>
+                <Input {...register('phone')} placeholder="+1 234 567 890" />
+              </FormField>
+              <FormField id="role_id" label="Role" required error={errors.role_id?.message}>
+                <Select {...register('role_id')}>
+                  <option value="">Select a role...</option>
+                  {rolesData?.data?.map(role => (
+                    <option key={role.id} value={role.id}>{role.name}</option>
+                  ))}
+                </Select>
+              </FormField>
+              <FormField id="email_signature" label="Email Signature" error={(errors as any).email_signature?.message}>
+                <Input {...register('email_signature')} placeholder="Best regards, John" />
+              </FormField>
+            </>
           )}
         </FormSection>
       </form>

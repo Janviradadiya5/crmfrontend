@@ -28,10 +28,24 @@ export function Header() {
     [user]
   );
   
-  const role = useMemo(() => 
-    rolesData?.data?.find(r => r.id === user?.role_id)?.name || 'User', 
-    [rolesData?.data, user?.role_id]
-  );
+  const role = useMemo(() => {
+    console.log('[Header] Debug - user:', user);
+    console.log('[Header] Debug - rolesData:', rolesData);
+    console.log('[Header] Debug - user.role_id:', user?.role_id);
+    console.log('[Header] Debug - user.role_name:', user?.role_name);
+    
+    if (!user?.role_id) {
+      console.log('[Header] No role_id, returning User');
+      return 'User';
+    }
+    
+    const foundRole = rolesData?.data?.find(r => r.id === user.role_id);
+    console.log('[Header] Debug - foundRole:', foundRole);
+    
+    const result = foundRole?.name || user.role_name || 'User';
+    console.log('[Header] Debug - final result:', result);
+    return result;
+  }, [rolesData?.data, user?.role_id, user?.role_name, user]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');

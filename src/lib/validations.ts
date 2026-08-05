@@ -3,8 +3,6 @@ import { z } from 'zod';
 // User/Invite validation
 export const userInviteSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Please enter a valid email address'),
-  first_name: z.string().min(2, 'First name must be at least 2 characters'),
-  last_name: z.string().min(2, 'Last name must be at least 2 characters'),
   role_id: z.string().min(1, 'Please select a role for this user'),
 });
 

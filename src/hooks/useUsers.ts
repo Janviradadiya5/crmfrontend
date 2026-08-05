@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usersApi } from '@/api/users';
+import { invitationsApi } from '@/api/invitations';
 import type { UserUpdate } from '@/types/user';
 import { toast } from 'sonner';
 
@@ -28,15 +29,15 @@ export function useCurrentUser() {
 export function useInviteUser() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { email: string; first_name: string; last_name: string; role_id: string }) =>
-      usersApi.invite(data),
+    mutationFn: (data: { email: string; role_id: string }) =>
+      invitationsApi.create(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['users'] });
       qc.invalidateQueries({ queryKey: ['invitations'] });
-      toast.success('User invited successfully');
+      toast.success('Invitation sent successfully');
     },
     onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to invite user');
+      toast.error(error.response?.data?.message || 'Failed to send invitation');
     },
   });
 }

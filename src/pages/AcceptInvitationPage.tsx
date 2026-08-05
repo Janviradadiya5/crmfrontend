@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, User, Lock } from 'lucide-react';
 import { usersApi } from '@/api/users';
 import { useAuthStore } from '@/stores/authStore';
@@ -35,9 +35,11 @@ function PasswordStrength({ password }: { password: string }) {
 }
 
 export function AcceptInvitationPage() {
-  const { token } = useParams<{ token: string }>();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
   const navigate = useNavigate();
   const setTokens = useAuthStore(s => s.setTokens);
+  const setUser = useAuthStore(s => s.setUser);
 
   const [loading,    setLoading]    = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -65,7 +67,12 @@ export function AcceptInvitationPage() {
     try {
       const res = await usersApi.acceptInvitation(token, { first_name: form.first_name, last_name: form.last_name, password: form.password });
       setTokens(res.access_token, true); // remember on invitation accept
-      try { sessionStorage.setItem('crm_access_token', res.access_token); } catch {}
+      
+      // Fetch user data after setting token for proper authentication
+      const { authApi } = await import('@/api/auth');
+      const userResponse = await authApi.me();
+      setUser(userResponse.data);
+      
       toast.success('Welcome! Your account is ready.');
       navigate('/');
     } catch (err: any) {

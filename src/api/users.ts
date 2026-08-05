@@ -48,6 +48,6 @@ export const usersApi = {
     api.delete(`/invitations/${id}`),
 
   acceptInvitation: (token: string, data: { first_name: string; last_name: string; password: string }) =>
-    api.post<ApiResponse<{ access_token: string; refresh_token?: string }>>(`/invitations/${token}/accept`, data)
+    api.post<ApiResponse<{ access_token: string; refresh_token?: string }>>(`/invitations/accept`, { token, ...data })
       .then((r) => r.data.data),
 };

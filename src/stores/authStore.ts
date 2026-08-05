@@ -6,6 +6,7 @@ interface User {
   first_name: string | null;
   last_name: string | null;
   role_id: string | null;
+  role_name?: string | null;
   tenant_id: string;
   permissions: string[];
 }

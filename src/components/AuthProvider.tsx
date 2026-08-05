@@ -60,6 +60,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const user        = useAuthStore.getState().user;
     console.log('[AuthProvider] State - token:', accessToken?.substring(0, 20) + '...', 'user:', user?.email, 'path:', window.location.pathname);
 
+    // Skip auth validation on public pages (invitation, password reset, etc.)
+    const onPublicPage = ['/login', '/register', '/accept-invitation', '/forgot-password', '/reset-password', '/quotations/accept'].some(
+      p => window.location.pathname.startsWith(p)
+    );
+    console.log('[AuthProvider] On public page:', onPublicPage, 'path:', window.location.pathname);
+
+    if (onPublicPage) {
+      console.log('[AuthProvider] Skipping auth validation on public page');
+      setIsLoading(false);
+      return;
+    }
+
     if (accessToken && !user) {
       try {
         console.log('[AuthProvider] Calling /auth/me...');
@@ -84,25 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
           }
 
-          const onAuthPage = ['/login', '/register', '/accept-invitation', '/forgot-password', '/quotations/accept'].some(
-            p => window.location.pathname.startsWith(p)
-            );
-          console.log('[AuthProvider] On auth page:', onAuthPage, 'path:', window.location.pathname);
-
-          if (onAuthPage) {
-            // On auth pages: silently clear stale token, no redirect
-            console.log('[AuthProvider] Clearing stale token on auth page');
-            try {
-              sessionStorage.removeItem('crm_access_token');
-              localStorage.removeItem('crm_access_token');
-            } catch {}
-            useAuthStore.setState({ accessToken: null, isAuthenticated: false });
-          } else {
-            // On protected pages: clear and redirect
-            console.log('[AuthProvider] On protected page, redirecting to login');
-            logout();
-            redirectToLogin();
-          }
+          // On protected pages: clear and redirect
+          console.log('[AuthProvider] On protected page, redirecting to login');
+          logout();
+          redirectToLogin();
         } else {
           console.warn('Session init: non-auth error fetching profile:', error?.message);
         }

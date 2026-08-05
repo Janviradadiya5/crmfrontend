@@ -9,10 +9,12 @@ export interface UserResponse {
   profile_picture_url: string | null;
   email_signature: string | null;
   role_id: string;
+  role_name?: string | null;
   tenant_id: string;
   version: number;
   two_factor_enabled: boolean;
   last_active_at: string | null;
+  permissions?: string[];
 }
 
 export interface UserCreate {
